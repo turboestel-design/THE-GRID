@@ -16,6 +16,7 @@ function openPanel(id) {
   closePanels();
   if (id === 'panelStatus') buildStatus();
   if (id === 'panelAlmanac' && typeof buildAlmanac === 'function') buildAlmanac();
+  if (id === 'panelSettings' && typeof buildCheatUI === 'function') buildCheatUI();
   document.getElementById(id).classList.add('open');
 }
 
@@ -38,6 +39,7 @@ function buildStatus() {
     + '<div class="statusHead">Weapons</div>' + wpn
     + '<div class="statusHead">Carried</div>'
     + '<div class="statusRow"><span>Shards</span><b>' + shards + '</b></div>'
+    + '<div class="statusRow"><span>Dollars</span><b>$' + (typeof bucks === 'function' ? bucks().toFixed(2) : '0.00') + '</b></div>'
     + '<div class="statusRow"><span>Kills</span><b>' + kills + '</b></div>'
     + '<div class="statusRow"><span>Lore</span><b>' + loreN + '/12</b></div>'
     + '<div class="statusRow"><span>Cycle</span><b>' + (1 + (progress.cycle || 0)) + '</b></div>'

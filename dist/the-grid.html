@@ -234,6 +234,26 @@ body.lefty #swapBtn{right:auto;left:192px}
 #almanacDetail h4{margin:16px 0 3px;font-size:9px;letter-spacing:.28em;color:#c9a24a;text-transform:uppercase;font-weight:400}
 #almanacDetail p{margin:0;font-size:12px;line-height:1.7;color:#b8ad98;letter-spacing:.04em}
 @media(max-width:640px){.almHero{float:none;width:100%;height:150px;margin:0 0 12px}}
+
+/* ---- Cheats: the paid block inside Settings --------------------------------- */
+#cheatsBox{padding:0 0 14px;margin:0 0 4px;border-bottom:1px solid #1c1410}
+#cheatsBox .cheatHead{display:flex;align-items:center;justify-content:space-between;padding:16px 0 2px}
+#cheatsBox .cheatHead span{font-size:11px;letter-spacing:.44em;color:var(--blood);text-transform:uppercase;text-indent:.44em}
+#cheatsBox .cheatHead b{font-size:11px;letter-spacing:.3em;color:#c9a24a}
+#cheatsBox .cheatHead.open b{color:#7dffb0}
+#cheatsBox .cheatPitch{margin:10px 0 0;font-size:10px;line-height:1.8;letter-spacing:.11em;opacity:.55;text-transform:uppercase}
+#cheatsBox .cheatBal{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 0;padding:8px 10px;border:1px solid #1c1410;background:#0b0706;font-size:10px;letter-spacing:.22em;color:#8a8073;text-transform:uppercase}
+#cheatsBox .cheatBal b{font-size:14px;letter-spacing:.1em;color:#9fd6a0}
+#cheatsBox .cheatList{margin:12px 0 0}
+#cheatsBox .cheatRow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted #1a1310;font-size:10px;letter-spacing:.16em;color:#6f675c;text-transform:uppercase}
+#cheatsBox .cheatRow i{font-style:normal;color:#3f3a34;letter-spacing:.24em}
+#cheatsBox button:disabled{opacity:.4;cursor:not-allowed}
+#cheatsBox button:disabled:hover{border-left-color:#3a1512;background:#0d0907}
+#cheatsBox .cheatCode{display:flex;gap:6px;margin:10px 0 0}
+#cheatsBox .cheatCode input{flex:1;min-width:0;background:#0d0907;color:var(--bone);border:1px solid #2a1c14;border-radius:0;padding:8px;font:inherit;font-size:12px;letter-spacing:.28em;text-transform:uppercase}
+#cheatsBox .cheatCode input:focus{outline:none;border-color:var(--blood)}
+#cheatsBox .cheatCode button{width:auto;margin:0;padding:8px 14px;flex:none}
+#cheatsBox .cheatNote{margin:10px 0 0;font-size:10px;letter-spacing:.2em;color:#c9a24a;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -329,6 +349,7 @@ body.lefty #swapBtn{right:auto;left:192px}
       <label class="chk"><input type="checkbox" id="invY"> Invert look</label>
       <label class="chk"><input type="checkbox" id="bobT" checked> Head bob</label>
       <label class="chk"><input type="checkbox" id="grainT" checked> Film grain</label>
+      <div id="cheatsBox"></div>
       <div id="settingsBox"></div>
       <button id="fs">Fullscreen</button>
       <button id="wipe2" class="wipeBtn">Start over — erase save</button>
@@ -570,7 +591,7 @@ let hasGun = false, ammo = 0, health = 100, dead = false, won = false, heaven = 
 let maxHp = 100, shards = 0, kills = 0, deathRealm = 1, runT = 0, loreFound = 0;
 const up = {damage: 0, vitality: 0, swift: 0};
 // Declared early because the Tall Man is spawned before the campaign block loads.
-let progress = {max: 1, owned: {pistol: false, shotgun: false, rifle: false}, cycle: 0, lore: {}, alm: {}};
+let progress = {max: 1, owned: {pistol: false, shotgun: false, rifle: false}, cycle: 0, lore: {}, alm: {}, bucks: 0, cheats: false};
 let shootCd = 0, recoil = 0, flashT = 0, hurtFlash = 0, camGround = 0, droneGain = null, padGain = null;
 function say(t, ms){ msgEl.textContent = t; msgEl.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => { msgEl.style.opacity = 0; }, ms || 2500); }
 const ammoBox = document.getElementById('ammoBox'), ammoNum = document.getElementById('ammoNum'), ammoRow = document.getElementById('ammoRow');
@@ -5004,6 +5025,19 @@ function almanacAmmoBox() {
 function almanacHealthBox() {
   return box(0.45, 0.45, 0.45, bBasic(0xff4a4a), 0, 0, 0);
 }
+// a small stack of notes, tilted so the page reads as paper rather than a sliver
+function almanacDollar() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const n = box(0.66, 0.015, 0.32, bBasic(i === 2 ? 0xd8efd2 : 0x9fd6a0), 0, i * 0.014, 0);
+    n.rotation.y = (i - 1) * 0.05; n.rotation.x = -0.45;
+    g.add(n);
+  }
+  const band = box(0.1, 0.05, 0.32, bBasic(0xe6f6e2), 0, 0.04, 0);
+  band.rotation.x = -0.45;
+  g.add(band);
+  return g;
+}
 function almanacHound() {
   const h = makeHound();
   scene.remove(h.g);
@@ -5106,7 +5140,8 @@ const ALM_MODEL = {
   ammo: almanacAmmoBox,
   health: almanacHealthBox,
   rift: () => almanacClone(rift),
-  house: almanacHouse
+  house: almanacHouse,
+  dollar: almanacDollar
 };
 
 // ---- what the book knows ---------------------------------------------------
@@ -5411,6 +5446,16 @@ const ALMANAC = [
     tip: 'It only exists in the dimension, and you are already standing in it when the rounds start. Do not mistake it for a way deeper in.'
   },
   {
+    id: 'dollar', name: 'A DOLLAR', tag: 'THE WAY ON', section: 'Things out there',
+    model: ALM_MODEL.dollar,
+    stats: () => [['WORTH', 'one fifth of the cheats'], ['FOUND', 'about once a week of walking'], ['MOST WEEKS', 'nothing at all']],
+    where: 'Lying on the ground in worlds one to four, rarely. One realm entry in a few hundred leaves one behind.',
+    rounds: 'Not in the dimension. The dimension does not pay.',
+    text: 'A folded green note with somebody else\'s face on it. Worth nothing to anything out here, and everything to '
+      + 'the part of you that wants the worlds to stop being difficult.',
+    tip: 'Five of them opens the cheat block. It is meant to take weeks, and some weeks the ground gives you nothing.'
+  },
+  {
     id: 'house', name: 'THE SHELTER', tag: 'YOURS', section: 'Things out there',
     model: ALM_MODEL.house,
     stats: () => [['UPGRADES', 'ten levels'], ['GIVES', 'a roof, a bed, and more health']],
@@ -5489,6 +5534,8 @@ function almanacScan() {
     }
   }
   if (typeof shards !== 'undefined' && (shards > 0 || kills > 0)) almMark('shard');
+  // the only money in the game, out on the ground where almost nobody finds it
+  if (typeof buckSeen === 'function' && buckSeen(14)) almMark('dollar');
   if (typeof portalA !== 'undefined') {
     for (const p of [portalA, portalB, portalC]) {
       if (p && p.visible && near(p.position.x, p.position.z, 26)) { almMark('portal'); break; }
@@ -5864,6 +5911,9 @@ function loadAll(){
     if (d) { Object.assign(settings, d.settings || {}); if (d.progress) progress = Object.assign(progress, d.progress); }
   } catch (e) {}
   if (!progress.alm || typeof progress.alm !== 'object') progress.alm = {};
+  // dollars and the cheat unlock ride in the same save as everything else
+  if (typeof progress.bucks !== 'number' || !isFinite(progress.bucks) || progress.bucks < 0) progress.bucks = 0;
+  progress.cheats = !!progress.cheats;
   if (progress.up) Object.assign(up, progress.up);
   shards = progress.shards || 0; kills = progress.kills || 0;
   maxHp = 100 + up.vitality * 25 + houseBonus();
@@ -5899,13 +5949,14 @@ function wipeProgress() {
   // on the very next frame and it would look like nothing happened
   if (typeof DEF !== 'undefined') Object.assign(settings, DEF);
   if (typeof applySettings === 'function') applySettings();
-  if (typeof buildSettingsUI === 'function') buildSettingsUI();
-  progress = {max: 1, owned: {pistol: false, shotgun: false, rifle: false}, cycle: 0, lore: {}, alm: {}};
+  progress = {max: 1, owned: {pistol: false, shotgun: false, rifle: false}, cycle: 0, lore: {}, alm: {}, bucks: 0, cheats: false};
   shards = 0; kills = 0; hasGun = false; ammo = 0; loreFound = 0; runTime = 0;
   for (const k in owned) owned[k] = false;
   for (const k in store) store[k] = 0;
   up.damage = up.vitality = up.swift = 0;
   if (typeof dropDimGear === 'function') dropDimGear();
+  // the cheats shut again with the save, and any dollar on the floor goes with them
+  if (typeof buckClear === 'function') buckClear();
   if (typeof resetDimension === 'function') resetDimension();
   if (typeof applyUpgrades === 'function') applyUpgrades();
   // the house and its furniture go back to bare planks
@@ -5920,6 +5971,9 @@ function wipeProgress() {
   if (typeof enterRealmByIndex === 'function') enterRealmByIndex(1);
   camera.position.set(0, EYE, 5); yaw = 0; pitch = 0; jumpH = 0; vy = 0; camGround = 0; landDip = 0;
   health = maxHp;
+  // the settings UI is rebuilt after the save is gone, or it would still be showing
+  // the cheats open and the old balance
+  if (typeof buildSettingsUI === 'function') buildSettingsUI();
   if (typeof refreshMenu === 'function') refreshMenu();
   updateStats();
   saveAll();          // write the clean save now; no reload needed for this to stick
@@ -5958,6 +6012,219 @@ document.addEventListener('keydown', e => {
 
 </script>
 <script>
+/* THE GRID — Cheats: the price, the code, and the paper money you have to find.
+   Classic script: every file shares one global scope, loaded in the order used by
+   index.html. Splitting this file cannot change behaviour. */
+// ---- Cheats: taken out of the ordinary settings and put behind a price ------
+
+// The cheat switches still live in SCHEMA under 'Cheats' — that is where their
+// labels and their defaults belong — but the ordinary settings UI never draws
+// them. buildCheatUI does, and only once they have been opened.
+const CHEAT_KEYS = ['god', 'infAmmo', 'infShards', 'dimOpen', 'aimAssist', 'autoDoor', 'autoGun', 'quickResp'];
+const CHEAT_PRICE = 5;
+const CHEAT_CODES = ['TALLMAN', 'THETALLMAN'];   // six letters, and the man they belong to
+const BUCK_CHANCE = 0.02;            // per realm entry: one in about 50 leaves a dollar behind
+const BUCK_R = 1.7;
+let buckGroup = null, buckRealm = -1, cheatNote = '';
+
+function cheatsOpen(){ return !!progress.cheats; }
+function bucks(){ return Math.max(0, Math.round((progress.bucks || 0) * 100) / 100); }
+function cheatRows(){
+  if (typeof SCHEMA === 'undefined') return [];
+  const sec = SCHEMA.filter(s => s[0] === 'Cheats')[0];
+  return sec ? sec[1] : [];
+}
+
+// ---- The dollars -----------------------------------------------------------
+// There is no way to farm these and no way to buy them back. A dollar is a thing
+// that is lying on the ground in one realm entry out of a few hundred, and if the
+// die does not fall your way you get nothing at all — which is most weeks.
+function buckMake(){
+  if (buckGroup) return buckGroup;
+  const g = new THREE.Group();
+  const note = box(0.62, 0.02, 0.3, bBasic(0x9fd6a0), 0, 0, 0);
+  const band = box(0.09, 0.025, 0.3, bBasic(0xe6f6e2), 0, 0, 0);
+  const edge = box(0.66, 0.01, 0.34, bBasic(0x5d8a62), 0, -0.016, 0);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 5, 8, 1, true),
+    new THREE.MeshBasicMaterial({color: 0x9fd6a0, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false}));
+  beam.position.y = 2.4;
+  note.rotation.z = 0.06;
+  g.add(edge, note, band, beam);
+  g.visible = false;
+  scene.add(g);
+  buckGroup = g;
+  return g;
+}
+function buckClear(){
+  buckRealm = realm;
+  if (buckGroup) buckGroup.visible = false;
+}
+// seen, not found: close enough to read it, which is how the book learns about it
+function buckSeen(r){
+  if (!buckGroup || !buckGroup.visible) return false;
+  return Math.hypot(camera.position.x - buckGroup.position.x, camera.position.z - buckGroup.position.z) < (r || 14);
+}
+function buckTrySpawn(){
+  if (buckGroup) buckGroup.visible = false;
+  if (!started || dead || heaven || teleporting || realm === 5) return false;
+  if (Math.random() > BUCK_CHANCE) return false;
+  const g = buckMake();
+  const a = Math.random() * Math.PI * 2, r = 12 + Math.random() * 14;
+  g.position.set(camera.position.x + Math.cos(a) * r, 0.55, camera.position.z + Math.sin(a) * r);
+  g.visible = true;
+  return true;
+}
+function buckScan(dt){
+  if (!started) return;
+  if (realm !== buckRealm) { buckRealm = realm; buckTrySpawn(); }
+  if (!buckGroup || !buckGroup.visible) return;
+  buckGroup.rotation.y += (dt || 0.016) * 0.9;
+  buckGroup.position.y = 0.55 + Math.sin(time * 2) * 0.06;
+  if (Math.hypot(camera.position.x - buckGroup.position.x, camera.position.z - buckGroup.position.z) > BUCK_R) return;
+  buckGroup.visible = false;
+  if (typeof almMark === 'function') almMark('dollar');
+  progress.bucks = bucks() + 1;
+  saveAll();
+  say('A DOLLAR, ON THE GROUND  ·  $' + bucks() + ' OF ' + CHEAT_PRICE, 4200);
+  sweepTone(700, 1500, 0.35, 0.42, 'triangle');
+  if (document.getElementById('panelSettings').classList.contains('open')) buildCheatUI();
+}
+
+// ---- Opening them ----------------------------------------------------------
+function cheatReveal(how){
+  progress.cheats = true;
+  saveAll();
+  cheatNote = how === 'code' ? 'THE CODE HELD. THE CHEATS ARE YOURS.' : 'PAID IN FULL. THE CHEATS ARE YOURS.';
+  applySettings();
+  buildSettingsUI();
+  say('CHEATS UNLOCKED', 2600);
+  sweepTone(380, 1250, 0.5, 0.48, 'triangle');
+}
+function cheatCode(raw){
+  const norm = String(raw || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+  if (CHEAT_CODES.indexOf(norm) >= 0) { cheatReveal('code'); return true; }
+  cheatNote = norm ? 'THAT IS NOT THE CODE. NOTHING HAPPENS.' : 'TYPE A CODE FIRST.';
+  const el = document.getElementById('cheatCode');
+  if (el) { el.value = ''; el.focus(); }
+  sweepTone(220, 120, 0.25, 0.3, 'square');
+  buildCheatUI();
+  return false;
+}
+// The one button in here that is an action rather than a switch.
+function cheatUnlockAll(){
+  progress.max = 4;
+  progress.cleared = true;
+  for (const k of ['pistol', 'shotgun', 'rifle']) owned[k] = true;
+  progress.owned = Object.assign({}, progress.owned, {pistol: true, shotgun: true, rifle: true});
+  if (typeof buildWarp === 'function') buildWarp();
+  if (typeof restoreProgress === 'function') restoreProgress();
+  if (typeof refreshMenu === 'function') refreshMenu();
+  say('EVERY WORLD OPEN. EVERY WEAPON. THE DIMENSION IS AWAKE.', 5200);
+  saveAll();
+  buildSettingsUI();
+}
+
+// ---- The panel -------------------------------------------------------------
+function buildCheatUI(){
+  const box = document.getElementById('cheatsBox');
+  if (!box) return;
+  box.innerHTML = '';
+  const open = cheatsOpen();
+  const head = document.createElement('div');
+  head.className = 'cheatHead' + (open ? ' open' : '');
+  const ttl = document.createElement('span'); ttl.textContent = 'Cheats';
+  const price = document.createElement('b'); price.textContent = open ? 'OPEN' : '$' + CHEAT_PRICE;
+  head.append(ttl, price);
+  box.appendChild(head);
+
+  if (!open) {
+    const p = document.createElement('p');
+    p.className = 'cheatPitch';
+    p.textContent = 'Invincibility, infinite ammo, aim assist, the whole list — all of it sits behind one price. '
+      + 'Dollars are not something you earn. They are something you find, and you will find very few.';
+    box.appendChild(p);
+
+    const bal = document.createElement('div');
+    bal.className = 'cheatBal';
+    bal.innerHTML = '<span>You have</span><b>$' + bucks().toFixed(2) + '</b>';
+    box.appendChild(bal);
+
+    const list = document.createElement('div');
+    list.className = 'cheatList';
+    cheatRows().forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'cheatRow locked';
+      row.innerHTML = '<span>' + String(r[2]).toUpperCase() + '</span><i>LOCKED</i>';
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+
+    const buy = document.createElement('button');
+    buy.id = 'cheatBuy';
+    buy.textContent = 'Unlock the cheats — $' + CHEAT_PRICE + (bucks() < CHEAT_PRICE ? ' (' + '$' + (CHEAT_PRICE - bucks()).toFixed(2) + ' short)' : '');
+    buy.disabled = bucks() < CHEAT_PRICE;
+    buy.addEventListener('click', () => {
+      if (bucks() < CHEAT_PRICE) { cheatNote = 'NOT ENOUGH DOLLARS.'; buildCheatUI(); return; }
+      progress.bucks = bucks() - CHEAT_PRICE;
+      cheatReveal('bought');
+    });
+    box.appendChild(buy);
+
+    const codeRow = document.createElement('div');
+    codeRow.className = 'cheatCode';
+    const inp = document.createElement('input');
+    inp.id = 'cheatCode'; inp.type = 'text'; inp.placeholder = 'CODE'; inp.maxLength = 32;
+    inp.setAttribute('autocomplete', 'off'); inp.spellcheck = false;
+    const go = document.createElement('button');
+    go.id = 'cheatCodeBtn'; go.textContent = 'Enter';
+    go.addEventListener('click', () => cheatCode(inp.value));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cheatCode(inp.value); } });
+    codeRow.append(inp, go);
+    box.appendChild(codeRow);
+
+    if (cheatNote) {
+      const n = document.createElement('p'); n.className = 'cheatNote'; n.textContent = cheatNote;
+      box.appendChild(n);
+    }
+    const hint = document.createElement('p');
+    hint.className = 'note';
+    hint.textContent = 'Dollars turn up in the world about once a week of walking, if the world feels like it. '
+      + 'Most weeks you find nothing at all. There is also a code \u2014 six letters and a man \u2014 for anyone who has worked it out.';
+    box.appendChild(hint);
+    return;
+  }
+
+  // unlocked: the switches themselves
+  const p = document.createElement('p');
+  p.className = 'cheatPitch';
+  p.textContent = 'The cheats, such as they are. Turn them off again if the worlds stop being frightening.';
+  box.appendChild(p);
+  if (cheatNote) {
+    const n = document.createElement('p'); n.className = 'cheatNote'; n.textContent = cheatNote;
+    box.appendChild(n);
+  }
+  cheatRows().forEach(r => {
+    const key = r[0];
+    const l = document.createElement('label');
+    l.className = 'chk';
+    const i = document.createElement('input');
+    i.type = 'checkbox'; i.id = 'cheat_' + key; i.checked = !!settings[key];
+    i.addEventListener('input', () => { settings[key] = !!i.checked; applySettings(); saveAll(); });
+    l.append(i, ' ' + String(r[2]).toUpperCase());
+    box.appendChild(l);
+  });
+  const all = document.createElement('button');
+  all.id = 'cheatAll';
+  all.textContent = 'Unlock everything — worlds, weapons, the dimension';
+  all.addEventListener('click', cheatUnlockAll);
+  box.appendChild(all);
+  const bal = document.createElement('div');
+  bal.className = 'cheatBal';
+  bal.innerHTML = '<span>You have</span><b>$' + bucks().toFixed(2) + '</b>';
+  box.appendChild(bal);
+}
+</script>
+<script>
 /* THE GRID — The full settings schema, the settings UI and how it is applied.
    Classic script: every file shares one global scope, loaded in the order used by
    index.html. Splitting this file cannot change behaviour. */
@@ -5965,16 +6232,17 @@ document.addEventListener('keydown', e => {
 const SCHEMA = [
   ['Gameplay', [
     ['diff', 'select', 'Difficulty', [['story', 'Story (half damage)'], ['normal', 'Normal'], ['hard', 'Hard (1.5x damage)']], 'normal'],
-    ['god', 'check', 'Invincible', null, false],
+    ['speed', 'range', 'Game speed', [0.5, 1.5, 0.05], 1],
+    ['runMode', 'select', 'Run mode', [['hold', 'Hold Shift'], ['toggle', 'Toggle with Shift'], ['always', 'Always run']], 'hold']]],
+  ['Cheats', [
+    ['god', 'check', 'Invincibility', null, false],
     ['infAmmo', 'check', 'Infinite ammo', null, false],
-    ['infShards', 'check', 'Infinite shards (playtesting)', null, false],
-    ['dimOpen', 'check', 'Unlock the Zombie Dimension (playtesting)', null, false],
+    ['infShards', 'check', 'Infinite shards', null, false],
+    ['dimOpen', 'check', 'Open the Zombie Dimension', null, false],
     ['aimAssist', 'check', 'Aim assist', null, false],
     ['autoDoor', 'check', 'Auto-open the house door', null, false],
     ['autoGun', 'check', 'Auto-pickup the gun', null, false],
-    ['quickResp', 'check', 'Respawn where you die (skip cloud stairs)', null, false],
-    ['speed', 'range', 'Game speed', [0.5, 1.5, 0.05], 1],
-    ['runMode', 'select', 'Run mode', [['hold', 'Hold Shift'], ['toggle', 'Toggle with Shift'], ['always', 'Always run']], 'hold']]],
+    ['quickResp', 'check', 'Respawn where you die (skip cloud stairs)', null, false]]],
   ['Cutscenes and transitions', [
     ['instant', 'check', 'Skip fades, death screen and ending', null, false]]],
   ['Display', [
@@ -6040,6 +6308,11 @@ function respawnHere(){
   say('YOU WAKE WHERE YOU FELL', 2500);
 }
 function applySettings(){
+  // nothing in the cheat block is allowed to do anything until it has been opened,
+  // however the save was edited
+  if (typeof cheatsOpen === 'function' && typeof CHEAT_KEYS !== 'undefined') {
+    if (!cheatsOpen()) for (const k of CHEAT_KEYS) settings[k] = DEF[k];
+  }
   const s = settings, b = document.body.classList, st = document.documentElement.style;
   sens = s.sens; invY = s.invY; bobScale = s.bob ? 1 : 0;
   camera.fov = s.fov; camera.updateProjectionMatrix();
@@ -6063,6 +6336,7 @@ function syncStatic(){
 function buildSettingsUI(){
   const box = document.getElementById('settingsBox'); box.innerHTML = '';
   SCHEMA.forEach(([title, rows]) => {
+    if (title === 'Cheats') return;          // they have their own locked panel
     const d = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = title; d.appendChild(sm);
     rows.forEach(([key, type, label, opt]) => {
       const l = document.createElement('label');
@@ -6084,6 +6358,7 @@ function buildSettingsUI(){
     });
     box.appendChild(d);
   });
+  if (typeof buildCheatUI === 'function') buildCheatUI();
   const presets = [
     ['Comfort preset', () => Object.assign(settings, {reduceFlash: true, flicker: false, recoil: false, bob: false, grain: false, vig: false})],
     ['No text preset', () => Object.assign(settings, {noText: true, showMsg: false, showHint: false, showObj: false, showPrompt: false, instant: true})],
@@ -6642,6 +6917,7 @@ function openPanel(id) {
   closePanels();
   if (id === 'panelStatus') buildStatus();
   if (id === 'panelAlmanac' && typeof buildAlmanac === 'function') buildAlmanac();
+  if (id === 'panelSettings' && typeof buildCheatUI === 'function') buildCheatUI();
   document.getElementById(id).classList.add('open');
 }
 
@@ -6664,6 +6940,7 @@ function buildStatus() {
     + '<div class="statusHead">Weapons</div>' + wpn
     + '<div class="statusHead">Carried</div>'
     + '<div class="statusRow"><span>Shards</span><b>' + shards + '</b></div>'
+    + '<div class="statusRow"><span>Dollars</span><b>$' + (typeof bucks === 'function' ? bucks().toFixed(2) : '0.00') + '</b></div>'
     + '<div class="statusRow"><span>Kills</span><b>' + kills + '</b></div>'
     + '<div class="statusRow"><span>Lore</span><b>' + loreN + '/12</b></div>'
     + '<div class="statusRow"><span>Cycle</span><b>' + (1 + (progress.cycle || 0)) + '</b></div>'
@@ -6937,6 +7214,7 @@ function loop(){
   updateHounds(dt); updateKing(dt); updateWorlds(dt); updatePickups(dt);
   updateMobs(dt); updateMobShots(dt); updateShards(dt); updateForge(dt); updateLoreItems(dt); updateWaves();
   if (typeof almanacScan === 'function' && started) almanacScan();
+  if (typeof buckScan === 'function' && started) buckScan(dt);
   updateHorde(dt); updateHordeLord(dt); updateGore(dt); updateDimension(dt); updateHouse(dt);
   if (firing && WEAPONS[cur].auto) shoot();
   updateQoL(dt);

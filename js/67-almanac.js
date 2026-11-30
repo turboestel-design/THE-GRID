@@ -88,6 +88,19 @@ function almanacAmmoBox() {
 function almanacHealthBox() {
   return box(0.45, 0.45, 0.45, bBasic(0xff4a4a), 0, 0, 0);
 }
+// a small stack of notes, tilted so the page reads as paper rather than a sliver
+function almanacDollar() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const n = box(0.66, 0.015, 0.32, bBasic(i === 2 ? 0xd8efd2 : 0x9fd6a0), 0, i * 0.014, 0);
+    n.rotation.y = (i - 1) * 0.05; n.rotation.x = -0.45;
+    g.add(n);
+  }
+  const band = box(0.1, 0.05, 0.32, bBasic(0xe6f6e2), 0, 0.04, 0);
+  band.rotation.x = -0.45;
+  g.add(band);
+  return g;
+}
 function almanacHound() {
   const h = makeHound();
   scene.remove(h.g);
@@ -190,7 +203,8 @@ const ALM_MODEL = {
   ammo: almanacAmmoBox,
   health: almanacHealthBox,
   rift: () => almanacClone(rift),
-  house: almanacHouse
+  house: almanacHouse,
+  dollar: almanacDollar
 };
 
 // ---- what the book knows ---------------------------------------------------
@@ -495,6 +509,16 @@ const ALMANAC = [
     tip: 'It only exists in the dimension, and you are already standing in it when the rounds start. Do not mistake it for a way deeper in.'
   },
   {
+    id: 'dollar', name: 'A DOLLAR', tag: 'THE WAY ON', section: 'Things out there',
+    model: ALM_MODEL.dollar,
+    stats: () => [['WORTH', 'one fifth of the cheats'], ['FOUND', 'about once a week of walking'], ['MOST WEEKS', 'nothing at all']],
+    where: 'Lying on the ground in worlds one to four, rarely. One realm entry in a few hundred leaves one behind.',
+    rounds: 'Not in the dimension. The dimension does not pay.',
+    text: 'A folded green note with somebody else\'s face on it. Worth nothing to anything out here, and everything to '
+      + 'the part of you that wants the worlds to stop being difficult.',
+    tip: 'Five of them opens the cheat block. It is meant to take weeks, and some weeks the ground gives you nothing.'
+  },
+  {
     id: 'house', name: 'THE SHELTER', tag: 'YOURS', section: 'Things out there',
     model: ALM_MODEL.house,
     stats: () => [['UPGRADES', 'ten levels'], ['GIVES', 'a roof, a bed, and more health']],
@@ -573,6 +597,8 @@ function almanacScan() {
     }
   }
   if (typeof shards !== 'undefined' && (shards > 0 || kills > 0)) almMark('shard');
+  // the only money in the game, out on the ground where almost nobody finds it
+  if (typeof buckSeen === 'function' && buckSeen(14)) almMark('dollar');
   if (typeof portalA !== 'undefined') {
     for (const p of [portalA, portalB, portalC]) {
       if (p && p.visible && near(p.position.x, p.position.z, 26)) { almMark('portal'); break; }

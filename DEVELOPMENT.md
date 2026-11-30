@@ -62,8 +62,11 @@ js/
   62-forge.js           the Forge and its upgrades
   63-lore.js            the twelve lore fragments
   64-interact.js        prompt scanning, world-entry dispatch
+  65-dim-visitors.js    the guests from worlds 1–4 and heaven, one at a time
+  67-almanac.js         the Almanac: portraits, stats, and the pages you have to earn
   70-combat-realms.js   shot resolution, boss bar, portals, realm switching
   75-qol.js             objective compass, regen, save/load, hit markers
+  76-cheats.js          the cheat block, its $5 price, the code, and the dollars
   80-settings.js        settings schema, settings UI, applying settings
   85-input.js           keyboard, mouse, touch look, joystick
   90-audio.js           procedural audio engine (no sound files)
@@ -76,7 +79,7 @@ tools/
   split.mjs             the one-off script that produced this layout
 ```
 
-The 23 scripts are **classic scripts, not modules**: they share one global scope and run in the
+The 32 scripts are **classic scripts, not modules**: they share one global scope and run in the
 order listed in `index.html`. That means files can be edited independently, but a file may only use
 something declared in a file loaded *before* it. Moving a script tag earlier can break the game —
 if you reorder, run `npm test`.

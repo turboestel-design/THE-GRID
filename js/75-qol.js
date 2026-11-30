@@ -19,6 +19,9 @@ function loadAll(){
     if (d) { Object.assign(settings, d.settings || {}); if (d.progress) progress = Object.assign(progress, d.progress); }
   } catch (e) {}
   if (!progress.alm || typeof progress.alm !== 'object') progress.alm = {};
+  // dollars and the cheat unlock ride in the same save as everything else
+  if (typeof progress.bucks !== 'number' || !isFinite(progress.bucks) || progress.bucks < 0) progress.bucks = 0;
+  progress.cheats = !!progress.cheats;
   if (progress.up) Object.assign(up, progress.up);
   shards = progress.shards || 0; kills = progress.kills || 0;
   maxHp = 100 + up.vitality * 25 + houseBonus();
@@ -54,13 +57,14 @@ function wipeProgress() {
   // on the very next frame and it would look like nothing happened
   if (typeof DEF !== 'undefined') Object.assign(settings, DEF);
   if (typeof applySettings === 'function') applySettings();
-  if (typeof buildSettingsUI === 'function') buildSettingsUI();
-  progress = {max: 1, owned: {pistol: false, shotgun: false, rifle: false}, cycle: 0, lore: {}, alm: {}};
+  progress = {max: 1, owned: {pistol: false, shotgun: false, rifle: false}, cycle: 0, lore: {}, alm: {}, bucks: 0, cheats: false};
   shards = 0; kills = 0; hasGun = false; ammo = 0; loreFound = 0; runTime = 0;
   for (const k in owned) owned[k] = false;
   for (const k in store) store[k] = 0;
   up.damage = up.vitality = up.swift = 0;
   if (typeof dropDimGear === 'function') dropDimGear();
+  // the cheats shut again with the save, and any dollar on the floor goes with them
+  if (typeof buckClear === 'function') buckClear();
   if (typeof resetDimension === 'function') resetDimension();
   if (typeof applyUpgrades === 'function') applyUpgrades();
   // the house and its furniture go back to bare planks
@@ -75,6 +79,9 @@ function wipeProgress() {
   if (typeof enterRealmByIndex === 'function') enterRealmByIndex(1);
   camera.position.set(0, EYE, 5); yaw = 0; pitch = 0; jumpH = 0; vy = 0; camGround = 0; landDip = 0;
   health = maxHp;
+  // the settings UI is rebuilt after the save is gone, or it would still be showing
+  // the cheats open and the old balance
+  if (typeof buildSettingsUI === 'function') buildSettingsUI();
   if (typeof refreshMenu === 'function') refreshMenu();
   updateStats();
   saveAll();          // write the clean save now; no reload needed for this to stick

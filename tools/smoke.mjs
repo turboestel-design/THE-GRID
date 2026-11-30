@@ -136,8 +136,8 @@ run('warp:world1', '(() => { buildWarp(); return [...document.querySelectorAll("
 run('lore:read', 'for (const g of loreItems) readLore(g.userData.i); [loreFound, Object.keys(progress.lore).length]');
 run('interact:scan', 'camera.position.set(-6, 1.65, 2); scanInteractors(); [nearLore, !!nearForge]');
 run('save:roundtrip', 'saveAll(); [JSON.parse(localStorage.getItem(SKEY)).progress.shards, JSON.parse(localStorage.getItem(SKEY)).progress.up.damage]');
-run('cheat:infShards', 'settings.infShards = true; shards = 3; paused = false; updateQoL(0.016); [shards > 999, DEF.infShards]');
-run('cheat:infShardsOff', 'settings.infShards = false; shards = 5; updateQoL(0.016); shards');
+run('cheat:infShards', 'progress.cheats = true; settings.infShards = true; applySettings(); shards = 3; paused = false; updateQoL(0.016); [shards > 999, DEF.infShards]');
+run('cheat:infShardsOff', 'settings.infShards = false; applySettings(); shards = 5; updateQoL(0.016); shards');
 
 // 4b. the dead: walkers that climb out of the ground, headshots and the horde
 run('dead:kind', 'setRealm(1); spawnMobs(1); paused = false; [MOB_DEF.zombie.hp, MOB_DEF.zombie.name, mobs.filter(m => m.kind === "zombie").length]');
@@ -428,6 +428,86 @@ run('save:start-over', '(() => { shards = 700; kills = 30; up.damage = 2; progre
   + 'return [shards, kills, progress.house, progress.interior, up.damage, settings.infShards, realm, hasGun, !!gunPickup.parent, dimUnlocked(), saved.settings && saved.settings.infShards]; })()');
 run('save:wipe-gun', '(() => { wipeProgress(); return [gunView.visible, !!gunPickup.parent, crossEl.style.display]; })()');
 
+// ---- Cheats: their own paid block, the code, and the dollars on the ground ----
+run('cheats:hidden', `(() => {
+  progress.cheats = false; progress.bucks = 0; buildSettingsUI();
+  const rows = [...document.querySelectorAll('#settingsBox .chk')].map(l => l.textContent.trim());
+  const box = document.getElementById('cheatsBox');
+  return [rows.some(t => t.indexOf('INVINCIBILITY') >= 0), rows.some(t => t.indexOf('AIM ASSIST') >= 0),
+    box.querySelectorAll('.cheatRow.locked').length, box.textContent.indexOf('LOCKED') >= 0];
+})()`);
+run('cheats:locked', `(() => {
+  progress.cheats = false; settings.god = true; settings.infAmmo = true; applySettings();
+  return [cheatsOpen(), settings.god, settings.infAmmo];
+})()`);
+run('cheats:price', `(() => {
+  progress.cheats = false; progress.bucks = 4; buildCheatUI();
+  const b = document.getElementById('cheatBuy');
+  const at4 = [b.disabled, b.textContent.indexOf('$1.00 short') >= 0, document.querySelector('#cheatsBox .cheatBal b').textContent];
+  progress.bucks = 5; buildCheatUI();
+  return at4.concat([document.getElementById('cheatBuy').disabled]);
+})()`);
+run('cheats:buy', `(() => {
+  progress.bucks = 5; buildCheatUI(); document.getElementById('cheatBuy').click();
+  return [cheatsOpen(), progress.bucks, document.querySelectorAll('#cheatsBox input[type=checkbox]').length,
+    document.getElementById('cheatsBox').textContent.indexOf('OPEN') >= 0];
+})()`);
+run('cheats:toggle', `(() => {
+  settings.god = false; applySettings();
+  const cb = document.getElementById('cheat_god'); cb.click(); const on = settings.god;
+  cb.click();
+  return [on, settings.god, document.getElementById('cheat_god').checked];
+})()`);
+run('cheats:code-bad', `(() => {
+  progress.cheats = false; cheatNote = ''; buildCheatUI();
+  const i = document.getElementById('cheatCode'); i.value = 'opensesame';
+  document.getElementById('cheatCodeBtn').click();
+  return [cheatsOpen(), document.querySelector('#cheatsBox .cheatNote').textContent, document.getElementById('cheatCode').value];
+})()`);
+run('cheats:code', `(() => {
+  const i = document.getElementById('cheatCode'); i.value = 'the tall man';
+  document.getElementById('cheatCodeBtn').click();
+  return [cheatsOpen(), document.querySelectorAll('#cheatsBox input[type=checkbox]').length,
+    document.querySelector('#cheatsBox .cheatNote').textContent];
+})()`);
+run('cheats:persist', `(() => {
+  progress.bucks = 3; saveAll();
+  const raw = JSON.parse(localStorage.getItem(SKEY)).progress;
+  return [raw.cheats, raw.bucks];
+})()`);
+run('cheats:dollar-spawn', `(() => {
+  setRealm(1); started = true; paused = false; dead = false; heaven = false; teleporting = false;
+  camera.position.set(0, EYE, 5); buckRealm = -1;
+  const r = Math.random; Math.random = () => 0; buckScan(0.016); Math.random = r;
+  return [buckGroup.visible, Math.round(Math.hypot(buckGroup.position.x, buckGroup.position.z - 5)) >= 12];
+})()`);
+run('cheats:dollar-take', `(() => {
+  progress.bucks = 0;
+  camera.position.set(buckGroup.position.x, EYE, buckGroup.position.z);
+  buckScan(0.016);
+  return [buckGroup.visible, progress.bucks, JSON.parse(localStorage.getItem(SKEY)).progress.bucks,
+    document.getElementById('msg').textContent.indexOf('A DOLLAR') >= 0];
+})()`);
+run('cheats:dollar-rare', `(() => {
+  buckClear();
+  const r = Math.random; Math.random = () => 0.5; const spawned = buckTrySpawn(); Math.random = r;
+  return [spawned, buckGroup.visible, BUCK_CHANCE < 0.05, Math.round(1 / BUCK_CHANCE) > 40];
+})()`);
+run('cheats:unlock-all', `(() => {
+  progress.max = 1; progress.cleared = false;
+  for (const k of ['pistol', 'shotgun', 'rifle']) owned[k] = false;
+  progress.owned = {pistol: false, shotgun: false, rifle: false};
+  buildCheatUI(); document.getElementById('cheatAll').click();
+  return [progress.max, progress.cleared, owned.rifle, hasGun, dimUnlocked()];
+})()`);
+run('cheats:wipe', `(() => {
+  progress.bucks = 9; progress.cheats = true; settings.god = true; applySettings();
+  wipeProgress();
+  const box = document.getElementById('cheatsBox');
+  return [progress.cheats, progress.bucks, settings.god, box.querySelectorAll('.cheatRow.locked').length,
+    box.textContent.indexOf('$5') >= 0, box.textContent.indexOf('OPEN') < 0];
+})()`);
+
 if (errors.length) {
   console.log('FAIL');
   for (const e of [...new Set(errors)]) console.log(' -', e);
@@ -535,7 +615,7 @@ run('almanac:count', `(() => {
   almMark('zombie', true); almMark('husk', true); almMark('shard', true);
   openPanel('panelAlmanac');
   const note = document.getElementById('almNote').textContent;
-  const r = [almKnown() === 3, note.indexOf('Seen 3 of 29') >= 0, document.getElementById('almanacList').textContent.indexOf('2 / 4') >= 0];
+  const r = [almKnown() === 3, note.indexOf('Seen 3 of 30') >= 0, document.getElementById('almanacList').textContent.indexOf('2 / 4') >= 0];
   progress.alm = {};
   return r;
 })()`);

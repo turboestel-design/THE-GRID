@@ -5,16 +5,17 @@
 const SCHEMA = [
   ['Gameplay', [
     ['diff', 'select', 'Difficulty', [['story', 'Story (half damage)'], ['normal', 'Normal'], ['hard', 'Hard (1.5x damage)']], 'normal'],
-    ['god', 'check', 'Invincible', null, false],
+    ['speed', 'range', 'Game speed', [0.5, 1.5, 0.05], 1],
+    ['runMode', 'select', 'Run mode', [['hold', 'Hold Shift'], ['toggle', 'Toggle with Shift'], ['always', 'Always run']], 'hold']]],
+  ['Cheats', [
+    ['god', 'check', 'Invincibility', null, false],
     ['infAmmo', 'check', 'Infinite ammo', null, false],
-    ['infShards', 'check', 'Infinite shards (playtesting)', null, false],
-    ['dimOpen', 'check', 'Unlock the Zombie Dimension (playtesting)', null, false],
+    ['infShards', 'check', 'Infinite shards', null, false],
+    ['dimOpen', 'check', 'Open the Zombie Dimension', null, false],
     ['aimAssist', 'check', 'Aim assist', null, false],
     ['autoDoor', 'check', 'Auto-open the house door', null, false],
     ['autoGun', 'check', 'Auto-pickup the gun', null, false],
-    ['quickResp', 'check', 'Respawn where you die (skip cloud stairs)', null, false],
-    ['speed', 'range', 'Game speed', [0.5, 1.5, 0.05], 1],
-    ['runMode', 'select', 'Run mode', [['hold', 'Hold Shift'], ['toggle', 'Toggle with Shift'], ['always', 'Always run']], 'hold']]],
+    ['quickResp', 'check', 'Respawn where you die (skip cloud stairs)', null, false]]],
   ['Cutscenes and transitions', [
     ['instant', 'check', 'Skip fades, death screen and ending', null, false]]],
   ['Display', [
@@ -80,6 +81,11 @@ function respawnHere(){
   say('YOU WAKE WHERE YOU FELL', 2500);
 }
 function applySettings(){
+  // nothing in the cheat block is allowed to do anything until it has been opened,
+  // however the save was edited
+  if (typeof cheatsOpen === 'function' && typeof CHEAT_KEYS !== 'undefined') {
+    if (!cheatsOpen()) for (const k of CHEAT_KEYS) settings[k] = DEF[k];
+  }
   const s = settings, b = document.body.classList, st = document.documentElement.style;
   sens = s.sens; invY = s.invY; bobScale = s.bob ? 1 : 0;
   camera.fov = s.fov; camera.updateProjectionMatrix();
@@ -103,6 +109,7 @@ function syncStatic(){
 function buildSettingsUI(){
   const box = document.getElementById('settingsBox'); box.innerHTML = '';
   SCHEMA.forEach(([title, rows]) => {
+    if (title === 'Cheats') return;          // they have their own locked panel
     const d = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = title; d.appendChild(sm);
     rows.forEach(([key, type, label, opt]) => {
       const l = document.createElement('label');
@@ -124,6 +131,7 @@ function buildSettingsUI(){
     });
     box.appendChild(d);
   });
+  if (typeof buildCheatUI === 'function') buildCheatUI();
   const presets = [
     ['Comfort preset', () => Object.assign(settings, {reduceFlash: true, flicker: false, recoil: false, bob: false, grain: false, vig: false})],
     ['No text preset', () => Object.assign(settings, {noText: true, showMsg: false, showHint: false, showObj: false, showPrompt: false, instant: true})],
