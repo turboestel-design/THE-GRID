@@ -483,10 +483,10 @@ const ALMANAC = [
   {
     id: 'ammo', name: 'AMMO CRATE', tag: 'THE WAY ON', section: 'Things out there',
     model: ALM_MODEL.ammo,
-    stats: () => [['GIVES', 'a full top-up of what you carry'], ['COMES BACK', 'after a while']],
-    where: 'Every world, including six of them spread across the dimension.',
+    stats: () => [['GIVES', 'half a magazine of everything you carry'], ['COMES BACK', 'after a while']],
+    where: 'Every world \u2014 two of them in the forest, six spread across the dimension.',
     rounds: 'In the dimension they are the reason you can afford long rounds.',
-    text: 'A green box with a light on it. It refills what you are holding; it does not give you a weapon you do not have.',
+    text: 'A green box with a light on it. It tops up what you are holding; it does not give you a weapon you do not have.',
     tip: 'Learn where they are before you need them. Round fourteen is not the time to go looking.'
   },
   {

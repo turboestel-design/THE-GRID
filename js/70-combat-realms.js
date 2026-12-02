@@ -101,6 +101,7 @@ function setRealm(n){
   if (realm === 5 && n !== 5 && typeof dropDimGear === 'function') dropDimGear();   // nothing bought in the dimension travels
   realm = n;
   realm2.visible = sporeMesh.visible = planetG.visible = (n === 2);
+  world1Items.visible = (n === 1);
   realm3.visible = ashMesh.visible = emberMesh.visible = (n === 3);
   realm4.visible = (n === 4); dim.visible = (n === 5);
   stars.visible = (n === 2 || n === 4 || n === 5); sunG.visible = (n === 3 || n === 4);
@@ -138,7 +139,7 @@ function enterRealm4(){
 }
 function leaveRealm2(){
   setRealm(1); camera.position.set(0, EYE, 5); yaw = 0; pitch = 0; jumpH = 0; vy = 0; camGround = 0; health = maxHp;
-  man.visible = true; spawnMan(55); refill(); spawnMobs(1);
+  man.visible = true; spawnMan(55); resetItems(world1Items); refill(); spawnMobs(1);
   say('BACK IN THE FOREST. HE IS STILL OUT THERE.', 5000);
 }
 function exitHeaven(){

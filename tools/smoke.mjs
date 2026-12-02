@@ -322,6 +322,27 @@ run('dim:clear', '(() => { clearDimensionMobs(); dimWave = 2; dimCleared = false
   + 'updateDimension(0.016); const r = [health, shards, dimCleared]; health = maxHp; return r; })()');
 run('dim:pickups', '(() => { const d = items.filter(i => i.group === dim); return [d.length, d.filter(i => i.kind === "ammo").length, '
   + 'd.filter(i => i.kind === "health").length, d.filter(i => inDimProp(i.wx - ZX, i.wz, 0.6)).length]; })()');
+run('world1:ammo', `(() => {
+  setRealm(1);
+  const w = items.filter(i => i.group === world1Items);
+  return [w.length, w.filter(i => i.kind === 'ammo').length, w.every(i => i.g.visible), w.every(i => i.wait === 60),
+    w.every(i => Math.abs(i.wx) < 9 && i.wz > -21 && i.wz < -5)];
+})()`);
+run('world1:hidden-elsewhere', `(() => {
+  setRealm(2); const out = world1Items.visible;
+  setRealm(1); return [out, world1Items.visible];
+})()`);
+run('world1:take', `(() => {
+  setRealm(1); paused = false; dead = false; heaven = false;
+  hasGun = true; owned.pistol = true; cur = 'pistol'; ammo = 1;
+  const w = items.filter(i => i.group === world1Items), it = w[0];
+  it.cd = 0; it.g.visible = true;
+  camera.position.set(it.wx, 1.65, it.wz);
+  updatePickups(0.016);
+  const took = [ammo, it.g.visible, it.cd];
+  it.cd = 0.01; camera.position.set(0, 1.65, 5); updatePickups(0.02);
+  return took.concat([it.g.visible, w[1].g.visible]);
+})()`);
 run('dim:ammo', '(() => { setRealm(5); paused = false; dead = false; heaven = false; hasGun = true; owned.pistol = true; cur = "pistol"; '
   + 'const it = items.find(i => i.group === dim && i.kind === "ammo"); it.cd = 0; it.g.visible = true; ammo = 0; store.pistol = 0; '
   + 'camera.position.set(it.wx, 1.65, it.wz); updatePickups(0.016); return [ammo > 0, !it.g.visible, it.cd > 0]; })()');
